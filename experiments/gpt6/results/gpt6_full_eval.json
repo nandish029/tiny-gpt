@@ -1,0 +1,27 @@
+{
+  "train": {
+    "name": "gpt6_full",
+    "train_steps": 25000,
+    "elapsed_seconds": 0.0,
+    "final_train_loss": null,
+    "final_val_loss": null,
+    "min_val_loss": Infinity,
+    "checkpoint_path": "checkpoints/gpt6_full/gpt6_full_baseline.pt"
+  },
+  "eval": {
+    "experiment": "gpt6_full",
+    "split": "val",
+    "batch_count": 100,
+    "batch_size": 32,
+    "tokens_evaluated": 819200,
+    "loss": 3.5032,
+    "perplexity": 33.2221,
+    "eval_seed": 10042,
+    "checkpoint_evaluated": "checkpoints/gpt6_full/gpt6_full_baseline.pt"
+  },
+  "samples": {
+    "The history of science": "The history of science and math have been explored at the university level. Some of the students, like Hume, are now familiar with it as a subject-based approach to science.\nHume\u2019s research shows that science is much more complex than mathematics \u2013 but I hope you enjoyed the project!\nIn his book The Life of Jimmy Carter (Wikipedia), one of the biggest",
+    "In Python, a function": "In Python, a function that is created by the element of a variable is called \"strictly oriented\" or \"differential\".\nIt is possible to define an object if it contains two-wave parameters such as _nvii_, and _a. The value of a value that corresponds to the value of its own object (s=). If one element of the",
+    "Once upon a time": "Once upon a time they had to use their own method of handling and manipulating.\nThe first two were found to be familiar with the use of the hand, as well as the word \u201clook\u201d (a word that is associated with the meaning). In addition, it was noticed that in each case, one person had a certain opinion on what he was doing, because this would only be used for"
+  }
+}

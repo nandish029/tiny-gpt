@@ -144,6 +144,34 @@ class TestGPT6ModernStack(unittest.TestCase):
         ckpt2 = torch.load(r2.checkpoint_path, map_location="cpu", weights_only=False)
         self.assertEqual(ckpt2["step"], 4)
 
+    def test_gpt6_full_checkpoint_and_manifest(self):
+        ckpt_path = "checkpoints/gpt6_full/gpt6_full_baseline.pt"
+        tok_path = "data/fineweb_edu/fineweb_bpe_8192.json"
+        manifest_path = "data/fineweb_edu/dataset_manifest.json"
+        self.assertTrue(os.path.isfile(ckpt_path))
+        self.assertTrue(os.path.isfile(tok_path))
+        self.assertTrue(os.path.isfile(manifest_path))
+
+        ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+        self.assertEqual(ckpt["step"], 25000)
+        cfg = ckpt["config"]
+        self.assertEqual(cfg["num_layers"], 8)
+        self.assertEqual(cfg["embedding_dim"], 384)
+        self.assertEqual(cfg["vocab_size"], 8192)
+        self.assertEqual(cfg["norm_type"], "rmsnorm")
+        self.assertEqual(cfg["ffn_type"], "swiglu")
+        self.assertEqual(cfg["pos_encoding"], "rope")
+        self.assertTrue(cfg["tie_weights"])
+
+        model_cfg = {k: v for k, v in cfg.items() if k != "tokenizer_type"}
+        model = GPT(**model_cfg)
+        res = model.load_state_dict(ckpt["model_state_dict"], strict=True)
+        self.assertEqual(len(res.missing_keys), 0)
+        self.assertEqual(len(res.unexpected_keys), 0)
+        self.assertEqual(sum(p.numel() for p in model.parameters() if p.requires_grad), 17320320)
+        for p in model.parameters():
+            self.assertTrue(torch.all(torch.isfinite(p)).item())
+
 
 if __name__ == "__main__":
     unittest.main()
