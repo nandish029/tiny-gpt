@@ -1,5 +1,6 @@
-import torch
 import os
+import numpy as np
+import torch
 from src.data.dataset import TinyStoriesDataset
 from src.utils.device import get_device
 
@@ -14,7 +15,11 @@ class LanguageDataset:
         
 
     def _load_and_encode(self, split, data_dir):
-        """Loads dataset split and encodes it into a 1D tensor of IDs."""
+        """Loads pre-tokenized uint16 .bin memmap if present, else encodes split JSONL."""
+        bin_path = os.path.join(data_dir, f"{split}.bin")
+        if os.path.isfile(bin_path):
+            return np.memmap(bin_path, dtype=np.uint16, mode="r")
+
         ds = TinyStoriesDataset(split=split, data_dir=data_dir)
         # Join all stories. Using space is simple and effective.
         all_text = " ".join(ds.stories)
@@ -30,10 +35,11 @@ class LanguageDataset:
         ids = self.tokenizer.encode(filtered_text)
         return torch.tensor(ids, dtype=torch.long)
         
-    def get_batch(self, split="train", batch_size=4):
+    def get_batch(self, split="train", batch_size=4, generator=None):
         """
         Samples a batch of context_length from the specified split.
         X is the input sequence, Y is the target sequence shifted by 1.
+        Supports an optional dedicated torch.Generator for independent sampling.
         """
         if split == "train":
             data = self.train_data
@@ -46,11 +52,24 @@ class LanguageDataset:
         if max_idx <= 0:
             raise ValueError("Dataset is too small for the given context length.")
             
-        # Sample starting indices randomly
-        ix = torch.randint(0, max_idx, (batch_size,))
+        # Sample starting indices randomly using provided generator or global RNG
+        if generator is not None:
+            ix = torch.randint(0, max_idx, (batch_size,), generator=generator)
+        else:
+            ix = torch.randint(0, max_idx, (batch_size,))
         
-        # Extract sequences
-        x = torch.stack([data[i : i + self.context_length] for i in ix])
-        y = torch.stack([data[i + 1 : i + self.context_length + 1] for i in ix])
+        # Extract sequences (supports both torch.Tensor and numpy.memmap)
+        if isinstance(data, np.memmap):
+            x = torch.stack([
+                torch.from_numpy(np.asarray(data[int(i) : int(i) + self.context_length], dtype=np.int64))
+                for i in ix
+            ])
+            y = torch.stack([
+                torch.from_numpy(np.asarray(data[int(i) + 1 : int(i) + self.context_length + 1], dtype=np.int64))
+                for i in ix
+            ])
+        else:
+            x = torch.stack([data[i : i + self.context_length] for i in ix])
+            y = torch.stack([data[i + 1 : i + self.context_length + 1] for i in ix])
         
         return x.to(self.device), y.to(self.device)

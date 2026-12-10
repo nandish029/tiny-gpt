@@ -1,0 +1,19 @@
+{
+  "dataset": "HuggingFaceFW/fineweb-edu (sample-10BT)",
+  "format": "uint16_bin",
+  "tokenizer_path": "data/fineweb_edu/fineweb_bpe_8192.json",
+  "tokenizer_vocab_size": 8192,
+  "byte_level": true,
+  "val": {
+    "path": "data/fineweb_edu/val.bin",
+    "document_count": 2000,
+    "token_count": 2571135,
+    "file_size_bytes": 5142270
+  },
+  "train": {
+    "path": "data/fineweb_edu/train.bin",
+    "document_count": 163036,
+    "token_count": 200000096,
+    "file_size_bytes": 400000192
+  }
+}
